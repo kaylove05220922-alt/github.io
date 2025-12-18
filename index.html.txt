@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>刀具量測儀 - 即時影像</title>
+<style>
+body { font-family: Arial; margin: 20px; }
+h2 { margin-bottom: 20px; }
+.container { display: flex; gap: 20px; }
+.canvas-box { width: 400px; height: 300px; border: 1px solid #333; background: #eee; }
+.value-box { flex: 1; display: flex; flex-direction: column; gap: 20px; font-size: 24px; }
+button { font-size: 18px; padding: 10px 20px; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<h2>機外刀具量測儀（Web UI + 即時影像）</h2>
+
+<div class="container">
+  <canvas id="canvas" class="canvas-box"></canvas>
+  <div class="value-box">
+    <div>外徑 (mm): <span id="dia">---</span></div>
+    <div>刀長 (mm): <span id="len">---</span></div>
+  </div>
+</div>
+
+<button onclick="startMeasure()">開始量測</button>
+<p id="log">Ready</p>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = 400;
+canvas.height = 300;
+
+let measuring = false;
+
+function drawFakeImage() {
+  // 清空
+  ctx.fillStyle = "#eee";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // 模擬刀具影像 - 畫圓形
+  ctx.fillStyle = "#999";
+  let radius = 50 + Math.random()*5;
+  ctx.beginPath();
+  ctx.arc(200, 150, radius, 0, 2*Math.PI);
+  ctx.fill();
+
+  // 模擬邊緣線（紅線）
+  ctx.strokeStyle = "red";
+  ctx.lineWidth = 2;
+  let edgeY = 150 - radius + Math.random()*10;
+  ctx.beginPath();
+  ctx.moveTo(50, edgeY);
+  ctx.lineTo(350, edgeY);
+  ctx.stroke();
+
+  // 更新數值
+  let dia = 2*radius + Math.random()*0.002;
+  let len = 600 + Math.random()*0.003;
+  document.getElementById("dia").innerText = dia.toFixed(3);
+  document.getElementById("len").innerText = len.toFixed(3);
+}
+
+function startMeasure() {
+  if (!measuring) {
+    measuring = true;
+    document.getElementById("log").innerText = "Measuring...";
+    setInterval(drawFakeImage, 100); // 每 100ms 更新
+  }
+}
+</script>
+
+</body>
+</html>
+
